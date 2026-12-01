@@ -1947,14 +1947,14 @@ const game = {
     floorSplats: [],
     floatingTexts: [],
 
-    // Estado QTE (Remate por letras sueltas A-Z sin Ñ, 1s cada una)
+// Estado QTE (Remate por letras sueltas A-Z sin Ñ, 2s cada una)
     qte: {
         active: false,
         letter: '',
         currentStep: 0,
         totalSteps: 5,
         timeLeft: 0,
-        maxTime: 1.0,
+        maxTime: 2.0,
         sourceEnemy: null
     }
 };
@@ -2293,7 +2293,7 @@ function triggerQTE(sourceEnemy) {
     game.qte.sourceEnemy = sourceEnemy;
     game.qte.totalSteps = sourceEnemy.type === 'boss' ? 9 : 5;
     game.qte.currentStep = 0;
-    game.qte.maxTime = 1.0;
+    game.qte.maxTime = 2.0;
 
     wordLayer.style.display = 'none';
     qteOverlay.classList.add('active');
