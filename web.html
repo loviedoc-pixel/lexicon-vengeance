@@ -1,0 +1,1659 @@
+<!DOCTYPE html>
+<html lang="es" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lexicon Vengeance | Plataforma Completa de Gamificación y Mecanografía</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        void: '#070a0f',
+                        steel: '#0e1626',
+                        gothic: {
+                            gold: '#f59e0b',
+                            red: '#ef4444',
+                            amber: '#d97706',
+                            cyan: '#06b6d4',
+                            dark: '#030712'
+                        }
+                    },
+                    fontFamily: {
+                        display: ['"Orbitron"', 'sans-serif'],
+                        mono: ['"Share Tech Mono"', 'monospace'],
+                        sans: ['"Inter"', 'sans-serif']
+                    },
+                    animation: {
+                        'spin-slow': 'spin 8s linear infinite'
+                    }
+                }
+            }
+        }
+    </script>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&family=Orbitron:wght@500;700;900&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <style>
+        body {
+            background-color: #050811;
+            color: #cbd5e1;
+            font-family: 'Inter', sans-serif;
+            background-image: radial-gradient(rgba(14, 22, 38, 0.8) 1px, transparent 0);
+            background-size: 24px 24px;
+            transition: filter 0.2s ease, font-size 0.2s ease;
+        }
+
+        .font-orbitron { font-family: 'Orbitron', sans-serif; }
+        .font-mono-tech { font-family: 'Share Tech Mono', monospace; }
+
+        .scanlines { position: relative; }
+        .scanlines::before {
+            content: " ";
+            display: block;
+            position: absolute;
+            top: 0; left: 0; bottom: 0; right: 0;
+            background: linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 0, 0, 0.25) 50%), linear-gradient(90deg, rgba(255, 0, 0, 0.03), rgba(0, 255, 0, 0.01), rgba(0, 0, 255, 0.03));
+            z-index: 20;
+            background-size: 100% 3px, 4px 100%;
+            pointer-events: none;
+            opacity: 0.6;
+        }
+
+        .gothic-panel {
+            background: rgba(11, 19, 36, 0.85);
+            border: 1px solid rgba(245, 158, 11, 0.25);
+            box-shadow: 0 0 25px rgba(0, 0, 0, 0.7), inset 0 0 15px rgba(245, 158, 11, 0.05);
+            backdrop-filter: blur(8px);
+            position: relative;
+        }
+        .gothic-panel::before {
+            content: '';
+            position: absolute;
+            top: -2px; left: -2px; width: 10px; height: 10px;
+            border-top: 2px solid #f59e0b;
+            border-left: 2px solid #f59e0b;
+        }
+        .gothic-panel::after {
+            content: '';
+            position: absolute;
+            bottom: -2px; right: -2px; width: 10px; height: 10px;
+            border-bottom: 2px solid #f59e0b;
+            border-right: 2px solid #f59e0b;
+        }
+
+        .neon-glow-gold { text-shadow: 0 0 10px rgba(245, 158, 11, 0.6), 0 0 20px rgba(245, 158, 11, 0.3); }
+        .neon-glow-cyan { text-shadow: 0 0 10px rgba(6, 182, 212, 0.6); }
+
+        /* Sin transition para evitar lag con requestAnimationFrame */
+        .enemy-target {
+            position: absolute;
+            will-change: top;
+        }
+
+        /* Modos de Accesibilidad */
+        body.dyslexia-mode, body.dyslexia-mode * {
+            font-family: 'Verdana', 'Arial', sans-serif !important;
+            letter-spacing: 0.06em !important;
+            word-spacing: 0.14em !important;
+            line-height: 1.65 !important;
+        }
+        body.mode-protanopia { filter: saturate(0.75) hue-rotate(-15deg); }
+        body.mode-tritanopia { filter: saturate(0.85) hue-rotate(35deg); }
+        body.mode-high-contrast { filter: contrast(1.35) brightness(1.08); }
+
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: #030712; }
+        ::-webkit-scrollbar-thumb { background: #d97706; border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: #f59e0b; }
+    </style>
+</head>
+<body class="selection:bg-amber-500 selection:text-black">
+
+    <!-- Top Status Banner -->
+    <div class="bg-amber-600/10 border-b border-amber-500/20 py-1.5 px-4 text-xs font-mono-tech text-amber-400 flex justify-between items-center z-50 relative">
+        <div class="flex items-center space-x-2">
+            <span class="inline-block w-2 h-2 rounded-full bg-emerald-500 animate-ping"></span>
+            <span>Plataforma de gamificación y mecanografía táctica procedimental 1.0</span>
+        </div>
+        <div class="hidden sm:flex items-center space-x-4 text-slate-400">
+            <span>UNSA - INGENIERÍA DE SOFTWARE EDUCATIVO II</span>
+            <button type="button" onclick="toggleAudio()" id="audio-toggle-btn" class="hover:text-amber-400 text-xs px-2 py-0.5 rounded border border-amber-500/30 text-amber-400">
+                <i class="fa-solid fa-volume-high mr-1"></i> SFX: <span id="sfx-status">ACTIVO</span>
+            </button>
+        </div>
+    </div>
+
+    <!-- Navigation Header -->
+    <header class="sticky top-0 z-40 bg-void/90 backdrop-blur-md border-b border-slate-800">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between">
+            <a href="#inicio" class="flex items-center space-x-3 group">
+                <div class="w-11 h-11 bg-gradient-to-br from-amber-500 to-red-600 rounded flex items-center justify-center text-slate-950 font-orbitron font-black text-xl shadow-lg shadow-amber-500/20 group-hover:scale-105 transition-transform">
+                    <i class="fa-solid fa-bolt"></i>
+                </div>
+                <div>
+                    <span class="block font-orbitron font-black text-xl text-white tracking-wider group-hover:text-amber-400 transition-colors">
+                        LEXICON <span class="text-amber-500">VENGEANCE</span>
+                    </span>
+                    <span class="block text-xs font-mono-tech text-cyan-400 tracking-widest uppercase">Mapeo del Sistema Completo</span>
+                </div>
+            </a>
+
+            <!-- Navigation Links (Desktop) -->
+            <nav class="hidden xl:flex items-center space-x-4 text-xs font-medium">
+                <a href="#inicio" class="hover:text-amber-400 transition-colors">Inicio</a>
+                <a href="#usuarios" class="hover:text-amber-400 transition-colors">Perfiles</a>
+                <a href="#biblioteca" class="hover:text-amber-400 transition-colors">Biblioteca</a>
+                <a href="#busqueda" class="hover:text-amber-400 transition-colors">Búsqueda</a>
+                <a href="#modulo-info" class="hover:text-amber-400 transition-colors">Sector</a>
+                <a href="#favoritos" class="hover:text-amber-400 transition-colors">Favoritos</a>
+                <a href="#comunidad" class="hover:text-amber-400 transition-colors">Comunidad</a>
+                <a href="#accesibilidad" class="hover:text-amber-400 transition-colors">Accesibilidad</a>
+                <a href="#cuenta" class="hover:text-amber-400 transition-colors">Cuenta</a>
+                <a href="#admin" class="hover:text-amber-400 transition-colors">Administración</a>
+                <a href="#ayuda" class="hover:text-amber-400 transition-colors">Ayuda</a>
+            </nav>
+
+            <div class="flex items-center space-x-3">
+                <button type="button" onclick="launchStandaloneGame()" class="relative inline-flex items-center justify-center px-3 sm:px-4 py-2 text-xs font-orbitron font-bold text-black uppercase tracking-wider bg-gradient-to-r from-amber-400 via-amber-500 to-yellow-500 rounded hover:from-amber-300 hover:to-amber-400 shadow-lg shadow-amber-500/25 transition-all transform hover:-translate-y-0.5 active:translate-y-0">
+                    <i class="fa-solid fa-gamepad mr-1.5"></i> JUGAR
+                </button>
+                <button type="button" onclick="toggleMobileMenu()" aria-label="Abrir menú de navegación" class="xl:hidden p-2 rounded border border-slate-700 text-slate-300 hover:text-amber-400 hover:border-amber-500/50 transition-colors">
+                    <i class="fa-solid fa-bars text-base"></i>
+                </button>
+            </div>
+        </div>
+
+        <!-- Mobile / Tablet Navigation Dropdown -->
+        <div id="mobile-menu" class="hidden xl:hidden bg-slate-950/95 border-b border-slate-800 px-4 py-4 grid grid-cols-2 sm:grid-cols-3 gap-2 text-xs font-medium">
+            <a href="#inicio" onclick="toggleMobileMenu()" class="py-2 px-3 rounded hover:bg-slate-900 hover:text-amber-400">Inicio</a>
+            <a href="#usuarios" onclick="toggleMobileMenu()" class="py-2 px-3 rounded hover:bg-slate-900 hover:text-amber-400">Perfiles</a>
+            <a href="#biblioteca" onclick="toggleMobileMenu()" class="py-2 px-3 rounded hover:bg-slate-900 hover:text-amber-400">Biblioteca</a>
+            <a href="#busqueda" onclick="toggleMobileMenu()" class="py-2 px-3 rounded hover:bg-slate-900 hover:text-amber-400">Búsqueda</a>
+            <a href="#modulo-info" onclick="toggleMobileMenu()" class="py-2 px-3 rounded hover:bg-slate-900 hover:text-amber-400">Sector</a>
+            <a href="#favoritos" onclick="toggleMobileMenu()" class="py-2 px-3 rounded hover:bg-slate-900 hover:text-amber-400">Favoritos</a>
+            <a href="#comunidad" onclick="toggleMobileMenu()" class="py-2 px-3 rounded hover:bg-slate-900 hover:text-amber-400">Comunidad</a>
+            <a href="#accesibilidad" onclick="toggleMobileMenu()" class="py-2 px-3 rounded hover:bg-slate-900 hover:text-amber-400">Accesibilidad</a>
+            <a href="#cuenta" onclick="toggleMobileMenu()" class="py-2 px-3 rounded hover:bg-slate-900 hover:text-amber-400">Cuenta</a>
+            <a href="#admin" onclick="toggleMobileMenu()" class="py-2 px-3 rounded hover:bg-slate-900 hover:text-amber-400">Administración</a>
+            <a href="#ayuda" onclick="toggleMobileMenu()" class="py-2 px-3 rounded hover:bg-slate-900 hover:text-amber-400">Ayuda</a>
+            <a href="#simulador" onclick="toggleMobileMenu()" class="py-2 px-3 rounded hover:bg-slate-900 text-cyan-400 font-mono-tech">Simulador Web</a>
+        </div>
+    </header>
+
+    <main>
+        <!-- INICIO & HERO -->
+        <section id="inicio" class="relative pt-16 pb-24 overflow-hidden border-b border-slate-800">
+            <div class="absolute top-1/4 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[700px] h-[350px] bg-amber-500/10 blur-[140px] rounded-full pointer-events-none"></div>
+            <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10 text-center space-y-6">
+                <div class="inline-flex items-center space-x-2 px-3 py-1 bg-amber-950/40 border border-amber-500/30 rounded text-xs font-mono-tech text-amber-300">
+                    <i class="fa-solid fa-shield-halved text-amber-500"></i>
+                    <span>PORTAL WEB Y LANZADOR PROCEDIMENTAL</span>
+                </div>
+
+                <h1 class="text-4xl sm:text-5xl lg:text-6xl font-orbitron font-black text-white leading-tight">
+                    DOMINA EL TECLADO, <br>
+                    <span class="text-transparent bg-clip-text bg-gradient-to-r from-amber-400 via-red-500 to-amber-500 neon-glow-gold">
+                        CONQUISTA EL SABER
+                    </span>
+                </h1>
+
+                <p class="text-base sm:text-lg text-slate-300 leading-relaxed font-sans max-w-2xl mx-auto">
+                    Un shooter táctico de mecanografía inspirado en el frenesí retro de clásicos como <em>The Typing of The Dead</em> y <em>Warhammer 40,000: Boltgun – Words of Vengeance</em>. Purifica la ignorancia disparando palabras clave a velocidad de combate mientras exploras mapas generados de forma <strong>procedural</strong> con contenidos de diversas asignaturas escolares.
+                </p>
+
+                <div class="grid grid-cols-3 gap-3 pt-2 max-w-md mx-auto font-mono-tech">
+                    <div class="bg-steel/70 p-3 rounded border border-slate-700 text-center">
+                        <span class="block text-xl font-bold text-amber-400">100%</span>
+                        <span class="text-xs text-slate-400">Procedural</span>
+                    </div>
+                    <div class="bg-steel/70 p-3 rounded border border-slate-700 text-center">
+                        <span class="block text-xl font-bold text-cyan-400">WPM / PPM</span>
+                        <span class="text-xs text-slate-400">Métricas en Vivo</span>
+                    </div>
+                    <div class="bg-steel/70 p-3 rounded border border-slate-700 text-center">
+                        <span class="block text-xl font-bold text-emerald-400">HTML5</span>
+                        <span class="text-xs text-slate-400">Sin Descargas</span>
+                    </div>
+                </div>
+
+                <div class="flex flex-wrap justify-center gap-4 pt-4">
+                    <button type="button" onclick="launchStandaloneGame()" class="px-6 py-3.5 bg-amber-500 hover:bg-amber-400 text-slate-950 font-orbitron font-bold text-sm rounded shadow-lg shadow-amber-500/20 flex items-center gap-2 group transition-all">
+                        <span>ENTRAR AL VIDEOJUEGO</span>
+                        <i class="fa-solid fa-gamepad group-hover:scale-110 transition-transform"></i>
+                    </button>
+                    <a href="#biblioteca" class="px-6 py-3.5 bg-steel hover:bg-slate-800 text-white border border-slate-700 hover:border-cyan-500 font-orbitron font-medium text-sm rounded flex items-center gap-2 transition-all">
+                        <i class="fa-solid fa-book-bookmark text-cyan-400"></i>
+                        <span>CONOCER MÁS (BIBLIOTECA)</span>
+                    </a>
+                </div>
+            </div>
+        </section>
+
+        <!-- MISIÓN Y VISIÓN -->
+        <section class="py-16 bg-void/50 border-b border-slate-800">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-1 md:grid-cols-2 gap-8">
+                <div class="gothic-panel rounded-lg p-6 flex flex-col justify-between">
+                    <div>
+                        <div class="w-12 h-12 bg-amber-500/10 border border-amber-500/30 rounded flex items-center justify-center text-amber-400 text-xl mb-4">
+                            <i class="fa-solid fa-bullseye"></i>
+                        </div>
+                        <h3 class="font-orbitron font-bold text-lg text-white mb-2">MISIÓN</h3>
+                        <p class="text-slate-300 text-sm leading-relaxed">
+                            Mejorar la velocidad dactilar, la precisión ortográfica y el dominio léxico de los estudiantes a través de mecánicas gamificadas de combate táctico, apoyando activamente la labor pedagógica de docentes y familias.
+                        </p>
+                    </div>
+                    <div class="mt-4 pt-3 border-t border-slate-800 text-xs font-mono-tech text-amber-500">
+                        Eje: Destreza Motriz + Fijación Curricular
+                    </div>
+                </div>
+
+                <div class="gothic-panel rounded-lg p-6 flex flex-col justify-between">
+                    <div>
+                        <div class="w-12 h-12 bg-cyan-500/10 border border-cyan-500/30 rounded flex items-center justify-center text-cyan-400 text-xl mb-4">
+                            <i class="fa-solid fa-eye"></i>
+                        </div>
+                        <h3 class="font-orbitron font-bold text-lg text-white mb-2">VISIÓN</h3>
+                        <p class="text-slate-300 text-sm leading-relaxed">
+                            Convertirse en la plataforma didáctica de referencia para la práctica de mecanografía y vocabulario curricular interdisciplinario en colegios e institutos a nivel nacional.
+                        </p>
+                    </div>
+                    <div class="mt-4 pt-3 border-t border-slate-800 text-xs font-mono-tech text-cyan-400">
+                        Eje: Innovación en Informática Educativa
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- USUARIOS Y PERFILES -->
+        <section id="usuarios" class="py-20 border-b border-slate-800">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="text-center max-w-3xl mx-auto mb-16">
+                    <span class="text-xs font-mono-tech text-cyan-400 tracking-widest uppercase">PERFILES DE ACCESO</span>
+                    <h2 class="text-3xl font-orbitron font-bold text-white mt-2">USUARIOS Y PERFILES DE ACCESO</h2>
+                    <p class="text-slate-400 mt-2 text-sm">Cada actor educativo cuenta con herramientas adaptadas a su rol en el proceso de enseñanza-aprendizaje.</p>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-5 gap-4 mb-12">
+                    <div class="gothic-panel rounded-lg p-4 flex flex-col justify-between">
+                        <div>
+                            <span class="text-xs font-mono-tech text-amber-400 font-bold block mb-1">VISITANTES</span>
+                            <h4 class="font-orbitron font-bold text-white text-sm mb-2">Prueba Demo</h4>
+                            <p class="text-xs text-slate-400 leading-relaxed">Acceso libre a un mapa rápido sin registro, exploración de fichas y opción de registrarse para guardar récords.</p>
+                        </div>
+                        <button type="button" onclick="launchStandaloneGame()" class="mt-4 w-full py-1.5 bg-slate-900 border border-amber-500/40 text-amber-400 text-xs font-mono-tech rounded hover:bg-slate-800">Probar Demo</button>
+                    </div>
+
+                    <div class="gothic-panel rounded-lg p-4 flex flex-col justify-between">
+                        <div>
+                            <span class="text-xs font-mono-tech text-cyan-400 font-bold block mb-1">ESTUDIANTES</span>
+                            <h4 class="font-orbitron font-bold text-white text-sm mb-2">Jugadores</h4>
+                            <p class="text-xs text-slate-400 leading-relaxed">Panel personal con WPM, precisión, medallas, desbloqueo de glosario y campañas procedimentales.</p>
+                        </div>
+                        <a href="#cuenta" class="mt-4 block text-center w-full py-1.5 bg-cyan-950/60 border border-cyan-500/40 text-cyan-300 text-xs font-mono-tech rounded hover:bg-cyan-900/60">Ingresar</a>
+                    </div>
+
+                    <div class="gothic-panel rounded-lg p-4 flex flex-col justify-between">
+                        <div>
+                            <span class="text-xs font-mono-tech text-emerald-400 font-bold block mb-1">DOCENTES</span>
+                            <h4 class="font-orbitron font-bold text-white text-sm mb-2">Gestión y Aulas</h4>
+                            <p class="text-xs text-slate-400 leading-relaxed">Creación de módulos temáticos, configuración de bancos de palabras y monitoreo grupal en tiempo real.</p>
+                        </div>
+                        <a href="#cuenta" class="mt-4 block text-center w-full py-1.5 bg-emerald-950/60 border border-emerald-500/40 text-emerald-300 text-xs font-mono-tech rounded hover:bg-emerald-900/60">Ingresar</a>
+                    </div>
+
+                    <div class="gothic-panel rounded-lg p-4 flex flex-col justify-between">
+                        <div>
+                            <span class="text-xs font-mono-tech text-pink-400 font-bold block mb-1">FAMILIAS</span>
+                            <h4 class="font-orbitron font-bold text-white text-sm mb-2">Seguimiento</h4>
+                            <p class="text-xs text-slate-400 leading-relaxed">Consulta de solo lectura con evolución en fluidez digital, ortografía y sugerencias de refuerzo en el hogar.</p>
+                        </div>
+                        <a href="#cuenta" class="mt-4 block text-center w-full py-1.5 bg-pink-950/60 border border-pink-500/40 text-pink-300 text-xs font-mono-tech rounded hover:bg-pink-900/60">Consultar</a>
+                    </div>
+
+                    <div class="gothic-panel rounded-lg p-4 flex flex-col justify-between">
+                        <div>
+                            <span class="text-xs font-mono-tech text-red-400 font-bold block mb-1">ADMINISTRADOR</span>
+                            <h4 class="font-orbitron font-bold text-white text-sm mb-2">Control Global</h4>
+                            <p class="text-xs text-slate-400 leading-relaxed">Administración de usuarios, roles institucionales, validación de bancos léxicos y reportes de uso.</p>
+                        </div>
+                        <a href="#admin" class="mt-4 block text-center w-full py-1.5 bg-red-950/60 border border-red-500/40 text-red-300 text-xs font-mono-tech rounded hover:bg-red-900/60">Acceso Interno</a>
+                    </div>
+                </div>
+
+                <!-- Tabla de Matriz de Permisos -->
+                <div class="gothic-panel rounded-lg p-6">
+                    <h4 class="font-orbitron font-bold text-white text-base mb-4 text-center sm:text-left">
+                        <i class="fa-solid fa-table-cells mr-2 text-amber-500"></i> Matriz de Permisos por Perfil
+                    </h4>
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left font-mono-tech text-xs">
+                            <thead class="border-b border-slate-700 bg-slate-900/80 text-amber-400">
+                                <tr>
+                                    <th class="p-3">Acción / Módulo</th>
+                                    <th class="p-3 text-center">Visitante</th>
+                                    <th class="p-3 text-center">Estudiante</th>
+                                    <th class="p-3 text-center">Docente</th>
+                                    <th class="p-3 text-center">Familia</th>
+                                    <th class="p-3 text-center">Administrador</th>
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y divide-slate-800 text-slate-300">
+                                <tr>
+                                    <td class="p-3 font-medium">Jugar demo web rápida</td>
+                                    <td class="p-3 text-center text-emerald-400">●</td>
+                                    <td class="p-3 text-center text-emerald-400">●</td>
+                                    <td class="p-3 text-center text-emerald-400">●</td>
+                                    <td class="p-3 text-center text-emerald-400">●</td>
+                                    <td class="p-3 text-center text-emerald-400">●</td>
+                                </tr>
+                                <tr>
+                                    <td class="p-3 font-medium">Ver panel de progreso e historial</td>
+                                    <td class="p-3 text-center text-slate-600">-</td>
+                                    <td class="p-3 text-center text-cyan-400">●</td>
+                                    <td class="p-3 text-center text-cyan-400">●</td>
+                                    <td class="p-3 text-center text-cyan-400">●</td>
+                                    <td class="p-3 text-center text-cyan-400">●</td>
+                                </tr>
+                                <tr>
+                                    <td class="p-3 font-medium">Crear módulos y bancos de palabras</td>
+                                    <td class="p-3 text-center text-slate-600">-</td>
+                                    <td class="p-3 text-center text-slate-600">-</td>
+                                    <td class="p-3 text-center text-amber-400">●</td>
+                                    <td class="p-3 text-center text-slate-600">-</td>
+                                    <td class="p-3 text-center text-amber-400">●</td>
+                                </tr>
+                                <tr>
+                                    <td class="p-3 font-medium">Ver evolución de hijos en ortografía</td>
+                                    <td class="p-3 text-center text-slate-600">-</td>
+                                    <td class="p-3 text-center text-slate-600">-</td>
+                                    <td class="p-3 text-center text-slate-600">-</td>
+                                    <td class="p-3 text-center text-pink-400">●</td>
+                                    <td class="p-3 text-center text-pink-400">●</td>
+                                </tr>
+                                <tr>
+                                    <td class="p-3 font-medium">Gestionar roles y validar contenidos</td>
+                                    <td class="p-3 text-center text-slate-600">-</td>
+                                    <td class="p-3 text-center text-slate-600">-</td>
+                                    <td class="p-3 text-center text-slate-600">-</td>
+                                    <td class="p-3 text-center text-slate-600">-</td>
+                                    <td class="p-3 text-center text-red-500">●</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- BIBLIOTECA DE RECURSOS DIGITALES -->
+        <section id="biblioteca" class="py-20 bg-void/50 border-b border-slate-800">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="text-center max-w-3xl mx-auto mb-16">
+                    <span class="text-xs font-mono-tech text-amber-500 tracking-widest uppercase">Recursos Educativos</span>
+                    <h2 class="text-3xl font-orbitron font-bold text-white mt-2">BIBLIOTECA DE RECURSOS DIGITALES</h2>
+                    <p class="text-slate-400 mt-2 text-sm">Materiales didácticos organizados para potenciar el trabajo en el aula y en casa.</p>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mb-8">
+                    <div class="gothic-panel rounded-lg p-5">
+                        <div class="flex justify-between items-start mb-3">
+                            <span class="text-xs font-mono-tech text-cyan-400">VIDEOS</span>
+                            <i class="fa-solid fa-film text-slate-400 text-lg"></i>
+                        </div>
+                        <h4 class="font-orbitron font-bold text-white text-base mb-1">Videos y Cinemáticas</h4>
+                        <p class="text-xs text-slate-400 mb-4">Tutoriales de postura ergonómica, colocación de dedos en fila guía y trasfondo de misiones.</p>
+                        <a href="#ayuda" class="text-xs font-mono-tech text-amber-400 hover:underline">Explorar recursos →</a>
+                    </div>
+
+                    <div class="gothic-panel rounded-lg p-5">
+                        <div class="flex justify-between items-start mb-3">
+                            <span class="text-xs font-mono-tech text-cyan-400">DESAFÍOS</span>
+                            <i class="fa-solid fa-gamepad text-slate-400 text-lg"></i>
+                        </div>
+                        <h4 class="font-orbitron font-bold text-white text-base mb-1">Arenas y Desafíos</h4>
+                        <p class="text-xs text-slate-400 mb-4">Supervivencia contra reloj, asociación de definiciones y combate directo contra jefes de zona.</p>
+                        <a href="#simulador" class="text-xs font-mono-tech text-amber-400 hover:underline">Entrar a arena →</a>
+                    </div>
+
+                    <div class="gothic-panel rounded-lg p-5">
+                        <div class="flex justify-between items-start mb-3">
+                            <span class="text-xs font-mono-tech text-cyan-400">SIMULADORES</span>
+                            <i class="fa-solid fa-crosshairs text-slate-400 text-lg"></i>
+                        </div>
+                        <h4 class="font-orbitron font-bold text-white text-base mb-1">Simuladores</h4>
+                        <p class="text-xs text-slate-400 mb-4">Medición en tiempo real de WPM, PPM y telemetría de precisión en WebGL / Canvas.</p>
+                        <a href="#simulador" class="text-xs font-mono-tech text-amber-400 hover:underline">Abrir simulador →</a>
+                    </div>
+
+                    <div class="gothic-panel rounded-lg p-5">
+                        <div class="flex justify-between items-start mb-3">
+                            <span class="text-xs font-mono-tech text-cyan-400">HERRAMIENTAS</span>
+                            <i class="fa-solid fa-keyboard text-slate-400 text-lg"></i>
+                        </div>
+                        <h4 class="font-orbitron font-bold text-white text-base mb-1">Herramientas Prácticas</h4>
+                        <p class="text-xs text-slate-400 mb-4">Entrenamiento libre de teclado, editor docente de bancos léxicos y ejecutable desacoplado.</p>
+                        <button type="button" onclick="launchStandaloneGame()" class="text-xs font-mono-tech text-amber-400 hover:underline">Abrir videojuego →</button>
+                    </div>
+
+                    <div class="gothic-panel rounded-lg p-5">
+                        <div class="flex justify-between items-start mb-3">
+                            <span class="text-xs font-mono-tech text-cyan-400">LÁMINAS</span>
+                            <i class="fa-solid fa-image text-slate-400 text-lg"></i>
+                        </div>
+                        <h4 class="font-orbitron font-bold text-white text-base mb-1">Infografías Didácticas</h4>
+                        <p class="text-xs text-slate-400 mb-4">Láminas de anatomía del teclado, esquemas de acentuación y líneas de tiempo curriculares.</p>
+                        <a href="#favoritos" class="text-xs font-mono-tech text-amber-400 hover:underline">Ver esquemas →</a>
+                    </div>
+
+                    <div class="gothic-panel rounded-lg p-5">
+                        <div class="flex justify-between items-start mb-3">
+                            <span class="text-xs font-mono-tech text-cyan-400">ARCHIVOS</span>
+                            <i class="fa-solid fa-file-pdf text-slate-400 text-lg"></i>
+                        </div>
+                        <h4 class="font-orbitron font-bold text-white text-base mb-1">Guías Descargables</h4>
+                        <p class="text-xs text-slate-400 mb-4">Fichas de vocabulario en PDF, rúbricas de evaluación de WPM y manual de instalación en laboratorios.</p>
+                        <a href="#modulo-info" class="text-xs font-mono-tech text-amber-400 hover:underline">Ver especificaciones →</a>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- BÚSQUEDA Y CLASIFICACIÓN DE MAPAS -->
+        <section id="busqueda" class="py-20 border-b border-slate-800">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="text-center max-w-3xl mx-auto mb-12">
+                    <span class="text-xs font-mono-tech text-cyan-400 tracking-widest uppercase">Catálogo y Filtros</span>
+                    <h2 class="text-3xl font-orbitron font-bold text-white mt-2">BÚSQUEDA Y CLASIFICACIÓN DE MAPAS</h2>
+                    <p class="text-slate-400 mt-2 text-sm">Filtra por nivel escolar, área curricular y modo de entrenamiento procedural.</p>
+                </div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-4 gap-8">
+                    <!-- Filtros Laterales -->
+                    <div class="gothic-panel rounded-lg p-5 space-y-6">
+                        <div>
+                            <label for="filter-search" class="block text-xs font-mono-tech text-amber-400 uppercase mb-2">Buscador</label>
+                            <input type="text" id="filter-search" oninput="applyFilters()" placeholder="Ej: Célula, Tahuantinsuyo, Tildes..." class="w-full bg-slate-900 border border-slate-700 px-3 py-2 rounded text-xs font-mono-tech text-white focus:outline-none focus:border-cyan-400">
+                        </div>
+
+                        <div>
+                            <label class="block text-xs font-mono-tech text-amber-400 uppercase mb-2">Área Curricular</label>
+                            <div class="space-y-1.5 text-xs font-mono-tech text-slate-300">
+                                <label class="flex items-center gap-2 cursor-pointer"><input type="checkbox" value="ciencia" checked onchange="applyFilters()" class="filter-area accent-amber-500"> Ciencia y Tecnología</label>
+                                <label class="flex items-center gap-2 cursor-pointer"><input type="checkbox" value="sociales" checked onchange="applyFilters()" class="filter-area accent-amber-500"> Ciencias Sociales</label>
+                                <label class="flex items-center gap-2 cursor-pointer"><input type="checkbox" value="comunicacion" checked onchange="applyFilters()" class="filter-area accent-amber-500"> Comunicación</label>
+                                <label class="flex items-center gap-2 cursor-pointer"><input type="checkbox" value="ingles" checked onchange="applyFilters()" class="filter-area accent-amber-500"> Inglés</label>
+                                <label class="flex items-center gap-2 cursor-pointer"><input type="checkbox" value="matematica" checked onchange="applyFilters()" class="filter-area accent-amber-500"> Matemática</label>
+                                <label class="flex items-center gap-2 cursor-pointer"><input type="checkbox" value="ept" checked onchange="applyFilters()" class="filter-area accent-amber-500"> Educación para el Trabajo</label>
+                            </div>
+                        </div>
+
+                        <div>
+                            <label class="block text-xs font-mono-tech text-amber-400 uppercase mb-2">Nivel Educativo</label>
+                            <div class="space-y-1.5 text-xs font-mono-tech text-slate-300">
+                                <label class="flex items-center gap-2 cursor-pointer"><input type="radio" name="lvl" value="todos" checked onchange="applyFilters()" class="accent-cyan-400"> Todos los niveles</label>
+                                <label class="flex items-center gap-2 cursor-pointer"><input type="radio" name="lvl" value="primaria" onchange="applyFilters()" class="accent-cyan-400"> Educación Primaria</label>
+                                <label class="flex items-center gap-2 cursor-pointer"><input type="radio" name="lvl" value="secundaria" onchange="applyFilters()" class="accent-cyan-400"> Educación Secundaria</label>
+                                <label class="flex items-center gap-2 cursor-pointer"><input type="radio" name="lvl" value="superior" onchange="applyFilters()" class="accent-cyan-400"> Formación Superior / Técnica</label>
+                            </div>
+                        </div>
+
+                        <div>
+                            <label for="filter-comp" class="block text-xs font-mono-tech text-amber-400 uppercase mb-2">Competencia o Tema</label>
+                            <select id="filter-comp" onchange="applyFilters()" class="w-full bg-slate-900 border border-slate-700 p-2 rounded text-xs font-mono-tech text-slate-300 focus:outline-none">
+                                <option value="todas">Todas las competencias</option>
+                                <option value="ortografia">Ortografía y acentuación</option>
+                                <option value="tecnico">Vocabulario técnico</option>
+                                <option value="numerica">Digitación numérica</option>
+                            </select>
+                        </div>
+
+                        <div>
+                            <label class="block text-xs font-mono-tech text-amber-400 uppercase mb-2">Modo de Juego</label>
+                            <div class="space-y-1.5 text-xs font-mono-tech text-slate-300">
+                                <label class="flex items-center gap-2 cursor-pointer"><input type="checkbox" value="libre" checked onchange="applyFilters()" class="filter-mode accent-emerald-400"> Entrenamiento Libre</label>
+                                <label class="flex items-center gap-2 cursor-pointer"><input type="checkbox" value="campana" checked onchange="applyFilters()" class="filter-mode accent-emerald-400"> Campaña Procedural</label>
+                                <label class="flex items-center gap-2 cursor-pointer"><input type="checkbox" value="evaluacion" checked onchange="applyFilters()" class="filter-mode accent-emerald-400"> Evaluación Calificada</label>
+                            </div>
+                        </div>
+
+                        <button type="button" onclick="resetFilters()" class="w-full py-2 bg-slate-900 border border-slate-700 text-slate-300 text-xs font-mono-tech rounded hover:text-white hover:border-amber-500/50 transition-colors">
+                            Limpiar filtros
+                        </button>
+                    </div>
+
+                    <!-- Resultados de Mapas (6 Materias Curriculares Oficiales) -->
+                    <div class="lg:col-span-3 space-y-4">
+                        <div class="flex justify-between items-center text-xs font-mono-tech text-slate-400 border-b border-slate-800 pb-2">
+                            <span>RESULTADOS ENCONTRADOS: <strong id="results-count" class="text-amber-400">6 SECTORES ACTIVOS</strong></span>
+                            <span>ORDENAR POR: RELEVANCIA</span>
+                        </div>
+
+                        <div id="sectors-grid" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <!-- 1. Ciencia y Tecnología -->
+                            <div class="sector-card gothic-panel rounded p-4 space-y-2" data-area="ciencia" data-level="primaria secundaria" data-comp="tecnico" data-mode="libre campana" data-title="sector celula ciencia y tecnologia biologia mitocondria ribosoma">
+                                <div class="flex justify-between text-xs font-mono-tech text-cyan-400">
+                                    <span>CIENCIA Y TECNOLOGÍA</span>
+                                    <span class="text-amber-400">★★☆☆☆</span>
+                                </div>
+                                <h4 class="font-orbitron font-bold text-white text-base">Sector Célula</h4>
+                                <p class="text-xs text-slate-400">Biología celular, mitocondria, ribosoma y procesos metabólicos.</p>
+                                <div class="pt-2 flex justify-between items-center text-xs font-mono-tech">
+                                    <span class="text-slate-400">Primaria / Secundaria · Media</span>
+                                    <a href="#modulo-info" onclick="selectSectorDetail('CIENCIA Y TECNOLOGÍA', 'Sector Célula: Biología y Ecosistemas', 'Explica el mundo físico basándose en conocimientos sobre seres vivos, célula, materia y biodiversidad mediante mecanografía táctica libre de errores.')" class="text-amber-400 hover:underline">Ver detalles →</a>
+                                </div>
+                            </div>
+
+                            <!-- 2. Ciencias Sociales -->
+                            <div class="sector-card gothic-panel rounded p-4 space-y-2" data-area="sociales" data-level="primaria secundaria" data-comp="tecnico" data-mode="campana evaluacion" data-title="sector tahuantinsuyo ciencias sociales historia geografia andina">
+                                <div class="flex justify-between text-xs font-mono-tech text-amber-400">
+                                    <span>CIENCIAS SOCIALES</span>
+                                    <span class="text-amber-400">★★★☆☆</span>
+                                </div>
+                                <h4 class="font-orbitron font-bold text-white text-base">Sector Tahuantinsuyo</h4>
+                                <p class="text-xs text-slate-400">Historia universal, culturas prehispánicas, geografía y cronología andina.</p>
+                                <div class="pt-2 flex justify-between items-center text-xs font-mono-tech">
+                                    <span class="text-slate-400">Primaria / Secundaria · Media</span>
+                                    <a href="#modulo-info" onclick="selectSectorDetail('CIENCIAS SOCIALES', 'Sector Tahuantinsuyo e Historia Andina', 'Construye interpretaciones históricas y comprende procesos geográficos y ciudadanos del Perú mediante precisión léxica en combate.')" class="text-amber-400 hover:underline">Ver detalles →</a>
+                                </div>
+                            </div>
+
+                            <!-- 3. Comunicación -->
+                            <div class="sector-card gothic-panel rounded p-4 space-y-2" data-area="comunicacion" data-level="primaria secundaria" data-comp="ortografia" data-mode="libre campana evaluacion" data-title="sector acentuacion comunicacion ortografia tildes agudas graves esdrujulas">
+                                <div class="flex justify-between text-xs font-mono-tech text-red-400">
+                                    <span>COMUNICACIÓN</span>
+                                    <span class="text-amber-400">★★☆☆☆</span>
+                                </div>
+                                <h4 class="font-orbitron font-bold text-white text-base">Sector Acentuación</h4>
+                                <p class="text-xs text-slate-400">Reglas ortográficas, tildes diacríticas, agudas, graves y esdrújulas.</p>
+                                <div class="pt-2 flex justify-between items-center text-xs font-mono-tech">
+                                    <span class="text-slate-400">Primaria / Secundaria</span>
+                                    <a href="#modulo-info" onclick="selectSectorDetail('COMUNICACIÓN', 'Sector Acentuación y Ortografía RAE', 'Aplica normas de acentuación general y diacrítica con cero errores tipográficos bajo presión de tiempo real.')" class="text-amber-400 hover:underline">Ver detalles →</a>
+                                </div>
+                            </div>
+
+                            <!-- 4. Inglés -->
+                            <div class="sector-card gothic-panel rounded p-4 space-y-2" data-area="ingles" data-level="secundaria superior" data-comp="tecnico" data-mode="libre campana" data-title="technical english ingles vocabulario tecnico verbos irregulares">
+                                <div class="flex justify-between text-xs font-mono-tech text-pink-400">
+                                    <span>INGLÉS</span>
+                                    <span class="text-amber-400">★★★☆☆</span>
+                                </div>
+                                <h4 class="font-orbitron font-bold text-white text-base">Technical English</h4>
+                                <p class="text-xs text-slate-400">Vocabulario técnico en segunda lengua, verbos irregulares y fluidez dactilar.</p>
+                                <div class="pt-2 flex justify-between items-center text-xs font-mono-tech">
+                                    <span class="text-slate-400">Secundaria / Superior · Técnico</span>
+                                    <a href="#modulo-info" onclick="selectSectorDetail('INGLÉS', 'Technical English & Irregular Verbs', 'Fortalece la escritura veloz de vocabulario técnico en lengua extranjera y la memoria ortográfica en inglés.')" class="text-amber-400 hover:underline">Ver detalles →</a>
+                                </div>
+                            </div>
+
+                            <!-- 5. Matemática -->
+                            <div class="sector-card gothic-panel rounded p-4 space-y-2" data-area="matematica" data-level="primaria secundaria" data-comp="numerica" data-mode="campana evaluacion" data-title="terminos algebraicos matematica geometria perimetros fracciones">
+                                <div class="flex justify-between text-xs font-mono-tech text-emerald-400">
+                                    <span>MATEMÁTICA</span>
+                                    <span class="text-amber-400">★★★★☆</span>
+                                </div>
+                                <h4 class="font-orbitron font-bold text-white text-base">Términos Algebraicos</h4>
+                                <p class="text-xs text-slate-400">Terminología algebraica, geometría, cálculo rápido de perímetros y fracciones.</p>
+                                <div class="pt-2 flex justify-between items-center text-xs font-mono-tech">
+                                    <span class="text-slate-400">Primaria / Secundaria · Alta</span>
+                                    <a href="#modulo-info" onclick="selectSectorDetail('MATEMÁTICA', 'Términos Algebraicos y Geometría', 'Domina conceptos de geometría, álgebra y fracciones combinando velocidad dactilar con precisión terminológica.')" class="text-amber-400 hover:underline">Ver detalles →</a>
+                                </div>
+                            </div>
+
+                            <!-- 6. Educación para el Trabajo -->
+                            <div class="sector-card gothic-panel rounded p-4 space-y-2" data-area="ept" data-level="secundaria superior" data-comp="tecnico" data-mode="libre evaluacion" data-title="mecanografia pro educacion para el trabajo competencias digitales wpm">
+                                <div class="flex justify-between text-xs font-mono-tech text-yellow-400">
+                                    <span>EDUCACIÓN PARA EL TRABAJO</span>
+                                    <span class="text-amber-400">★★★★★</span>
+                                </div>
+                                <h4 class="font-orbitron font-bold text-white text-base">Mecanografía Pro</h4>
+                                <p class="text-xs text-slate-400">Competencias digitales laborales, ergonomía profesional y alta cadencia de WPM.</p>
+                                <div class="pt-2 flex justify-between items-center text-xs font-mono-tech">
+                                    <span class="text-slate-400">Secundaria / Superior · Experto</span>
+                                    <a href="#modulo-info" onclick="selectSectorDetail('EDUCACIÓN PARA EL TRABAJO', 'Mecanografía Pro & Ergonomía Digital', 'Desarrolla competencias digitales laborales con alta cadencia de WPM y precisión profesional sostenida.')" class="text-amber-400 hover:underline">Ver detalles →</a>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div id="no-results-msg" class="hidden gothic-panel rounded p-8 text-center font-mono-tech text-xs text-slate-400">
+                            No se encontraron sectores con los filtros seleccionados. Usa "Limpiar filtros" para ver el catálogo completo.
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- FICHA TÉCNICA DEL SECTOR -->
+        <section id="modulo-info" class="py-20 bg-void/60 border-b border-slate-800">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="text-center max-w-3xl mx-auto mb-12">
+                    <span class="text-xs font-mono-tech text-amber-500 tracking-widest uppercase">ESPECIFICACIONES DEL MAPA</span>
+                    <h2 class="text-3xl font-orbitron font-bold text-white mt-2">FICHA TÉCNICA DEL SECTOR</h2>
+                    <p class="text-slate-400 mt-2 text-sm">Información curricular, requerimientos técnicos y mapa de mandos para el aula.</p>
+                </div>
+
+                <div class="gothic-panel rounded-lg p-6 sm:p-8 space-y-8">
+                    <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 border-b border-slate-800 pb-6">
+                        <div>
+                            <span id="detail-badge" class="px-2.5 py-1 bg-cyan-950/80 border border-cyan-500/40 rounded text-xs font-mono-tech text-cyan-400">SECTOR MODELO: CIENCIA Y TECNOLOGÍA</span>
+                            <h3 id="detail-title" class="text-2xl font-orbitron font-bold text-white mt-2">Ecosistemas, Seres Vivos y Biodiversidad</h3>
+                        </div>
+                        <div class="flex gap-3">
+                            <button type="button" onclick="toggleFav(this)" class="px-4 py-2 bg-slate-900 border border-pink-500/40 text-pink-400 text-xs font-mono-tech rounded hover:bg-slate-800">
+                                <i class="fa-solid fa-heart mr-1"></i> Guardar Favorito
+                            </button>
+                            <button type="button" onclick="launchStandaloneGame()" class="px-4 py-2 bg-amber-500 text-slate-950 text-xs font-orbitron font-bold rounded hover:bg-amber-400">
+                                Jugar Ahora →
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                        <div class="space-y-2">
+                            <h5 class="text-xs font-mono-tech text-amber-400 uppercase">Objetivo y Competencia</h5>
+                            <p id="detail-objective" class="text-xs text-slate-300 leading-relaxed">Explica el mundo físico basándose en conocimientos sobre seres vivos, materia y biodiversidad mediante mecanografía táctica libre de errores.</p>
+                        </div>
+                        <div class="space-y-2">
+                            <h5 class="text-xs font-mono-tech text-cyan-400 uppercase">Controles de Combate</h5>
+                            <ul class="text-xs text-slate-300 font-mono-tech space-y-1">
+                                <li>• Escribir vocablo: Disparo principal</li>
+                                <li>• Barra Espaciadora: Confirmación de ráfaga</li>
+                                <li>• Tecla ESC: Soltar objetivo / Pausa</li>
+                            </ul>
+                        </div>
+                        <div class="space-y-2">
+                            <h5 class="text-xs font-mono-tech text-emerald-400 uppercase">Requisitos del Sistema</h5>
+                            <ul class="text-xs text-slate-300 font-mono-tech space-y-1">
+                                <li>• Navegador: Chrome, Edge, Firefox</li>
+                                <li>• Memoria: 2 GB RAM recomendada</li>
+                                <li>• Teclado: QWERTY físico o táctil</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- FAVORITOS Y DIAGNÓSTICO ADAPTATIVO -->
+        <section id="favoritos" class="py-20 border-b border-slate-800">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="text-center max-w-3xl mx-auto mb-12">
+                    <span class="text-xs font-mono-tech text-pink-400 tracking-widest uppercase">DIAGNÓSTICO PERSONALIZADO</span>
+                    <h2 class="text-3xl font-orbitron font-bold text-white mt-2">FAVORITOS Y DIAGNÓSTICO ADAPTATIVO</h2>
+                    <p class="text-slate-400 mt-2 text-sm">Monitoreo de teclas con mayor incidencia de error y módulos recomendados.</p>
+                </div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 items-center">
+                    <div class="gothic-panel rounded-lg p-6 space-y-4">
+                        <h4 class="font-orbitron font-bold text-white text-base">Mapa de Calor del Teclado (Diagnóstico)</h4>
+                        <p class="text-xs text-slate-400">El sistema registra las teclas con retraso o fallo térmico en el combate.</p>
+                        
+                        <div class="bg-slate-950 p-4 rounded border border-slate-800 font-mono-tech text-xs text-center space-y-2 overflow-x-auto">
+                            <div class="flex justify-center gap-1 min-w-max">
+                                <span class="px-2 py-1 bg-slate-900 border border-slate-700 rounded text-slate-400">Q</span>
+                                <span class="px-2 py-1 bg-slate-900 border border-slate-700 rounded text-slate-400">W</span>
+                                <span class="px-2 py-1 bg-red-950 border border-red-500 rounded text-red-400 font-bold">E (14%)</span>
+                                <span class="px-2 py-1 bg-slate-900 border border-slate-700 rounded text-slate-400">R</span>
+                                <span class="px-2 py-1 bg-slate-900 border border-slate-700 rounded text-slate-400">T</span>
+                                <span class="px-2 py-1 bg-slate-900 border border-slate-700 rounded text-slate-400">Y</span>
+                                <span class="px-2 py-1 bg-slate-900 border border-slate-700 rounded text-slate-400">U</span>
+                                <span class="px-2 py-1 bg-slate-900 border border-slate-700 rounded text-slate-400">I</span>
+                                <span class="px-2 py-1 bg-red-950 border border-red-500 rounded text-red-400 font-bold">O (18%)</span>
+                                <span class="px-2 py-1 bg-slate-900 border border-slate-700 rounded text-slate-400">P</span>
+                            </div>
+                            <div class="flex justify-center gap-1 min-w-max">
+                                <span class="px-2 py-1 bg-cyan-950 border border-cyan-500 rounded text-cyan-300 font-bold">A [GUÍA]</span>
+                                <span class="px-2 py-1 bg-slate-900 border border-slate-700 rounded text-slate-400">S</span>
+                                <span class="px-2 py-1 bg-slate-900 border border-slate-700 rounded text-slate-400">D</span>
+                                <span class="px-2 py-1 bg-cyan-950 border border-cyan-500 rounded text-cyan-300 font-bold">F [GUÍA]</span>
+                                <span class="px-2 py-1 bg-slate-900 border border-slate-700 rounded text-slate-400">G</span>
+                                <span class="px-2 py-1 bg-slate-900 border border-slate-700 rounded text-slate-400">H</span>
+                                <span class="px-2 py-1 bg-cyan-950 border border-cyan-500 rounded text-cyan-300 font-bold">J [GUÍA]</span>
+                                <span class="px-2 py-1 bg-slate-900 border border-slate-700 rounded text-slate-400">K</span>
+                                <span class="px-2 py-1 bg-cyan-950 border border-cyan-500 rounded text-cyan-300 font-bold">L [GUÍA]</span>
+                                <span class="px-2 py-1 bg-slate-900 border border-slate-700 rounded text-slate-400">Ñ</span>
+                            </div>
+                        </div>
+
+                        <div class="text-xs font-mono-tech text-amber-400">
+                            Recomendación automática: Activar simulador de ritmo constante y práctica en fila superior.
+                        </div>
+                    </div>
+
+                    <div class="gothic-panel rounded-lg p-6 space-y-4">
+                        <h4 class="font-orbitron font-bold text-white text-base">Sectores Relacionados</h4>
+                        <div class="space-y-3 font-mono-tech text-xs">
+                            <div class="p-3 bg-slate-950 rounded border border-slate-800 flex justify-between items-center">
+                                <div>
+                                    <span class="text-white block font-bold">Fisiología Vegetal &amp; Ósmosis</span>
+                                    <span class="text-slate-400">Área: Ciencia y Tecnología (Primaria)</span>
+                                </div>
+                                <a href="#simulador" onclick="startGame()" class="px-3 py-1 bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold rounded">Practicar</a>
+                            </div>
+                            <div class="p-3 bg-slate-950 rounded border border-slate-800 flex justify-between items-center">
+                                <div>
+                                    <span class="text-white block font-bold">Regiones Naturales del Perú</span>
+                                    <span class="text-slate-400">Área: Personal Social (Primaria)</span>
+                                </div>
+                                <a href="#simulador" onclick="startGame()" class="px-3 py-1 bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold rounded">Practicar</a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- COMUNIDAD EDUCATIVA -->
+        <section id="comunidad" class="py-20 bg-void/50 border-b border-slate-800">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="text-center max-w-3xl mx-auto mb-12">
+                    <span class="text-xs font-mono-tech text-emerald-400 tracking-widest uppercase">PARTICIPACIÓN Y COMUNIDAD</span>
+                    <h2 class="text-3xl font-orbitron font-bold text-white mt-2">COMUNIDAD Y TABLERO DE AULA</h2>
+                    <p class="text-slate-400 mt-2 text-sm">Leaderboards de clase, diccionarios de docentes y reporte de erratas.</p>
+                </div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                    <!-- Tablero de Récords -->
+                    <div class="gothic-panel rounded-lg p-6 space-y-4">
+                        <div class="flex justify-between items-center border-b border-slate-700 pb-2">
+                            <h4 class="font-orbitron font-bold text-white text-base">Récords de Velocidad</h4>
+                            <span class="text-xs font-mono-tech text-amber-400">AULA: 6TO PRIMARIA</span>
+                        </div>
+                        <div class="overflow-x-auto">
+                            <table class="w-full text-left font-mono-tech text-xs">
+                                <thead class="text-slate-400 border-b border-slate-800">
+                                    <tr>
+                                        <th class="py-2">Puesto</th>
+                                        <th class="py-2">Estudiante</th>
+                                        <th class="py-2 text-center">WPM</th>
+                                        <th class="py-2 text-center">Precisión</th>
+                                        <th class="py-2 text-center">Medalla</th>
+                                    </tr>
+                                </thead>
+                                <tbody class="divide-y divide-slate-800/60 text-slate-300">
+                                    <tr>
+                                        <td class="py-2 font-bold text-amber-400">#1</td>
+                                        <td class="py-2">Aguilar M.</td>
+                                        <td class="py-2 text-center text-cyan-400">78</td>
+                                        <td class="py-2 text-center text-emerald-400">99%</td>
+                                        <td class="py-2 text-center text-amber-400">🥇 Oro</td>
+                                    </tr>
+                                    <tr>
+                                        <td class="py-2 font-bold text-slate-300">#2</td>
+                                        <td class="py-2">Marcani D.</td>
+                                        <td class="py-2 text-center text-cyan-400">72</td>
+                                        <td class="py-2 text-center text-emerald-400">98%</td>
+                                        <td class="py-2 text-center text-slate-300">🥈 Plata</td>
+                                    </tr>
+                                    <tr>
+                                        <td class="py-2 font-bold text-amber-600">#3</td>
+                                        <td class="py-2">Oviedo L.</td>
+                                        <td class="py-2 text-center text-cyan-400">68</td>
+                                        <td class="py-2 text-center text-emerald-400">97%</td>
+                                        <td class="py-2 text-center text-amber-600">🥉 Bronce</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <!-- Reporte de Erratas -->
+                    <div class="gothic-panel rounded-lg p-6 space-y-4">
+                        <h4 class="font-orbitron font-bold text-white text-base">Reporte de Erratas Léxicas</h4>
+                        <p class="text-xs text-slate-400">¿Detectaste un término curricular con ortografía errónea o acento incorrecto?</p>
+                        <form onsubmit="alert('Reporte enviado a moderación docente'); this.reset(); return false;" class="space-y-3 font-mono-tech text-xs">
+                            <input type="text" required placeholder="Término o palabra afectada..." class="w-full bg-slate-900 border border-slate-700 p-2 rounded text-white focus:outline-none focus:border-red-500">
+                            <select class="w-full bg-slate-900 border border-slate-700 p-2 rounded text-slate-300 focus:outline-none">
+                                <option>Error ortográfico / Regla RAE</option>
+                                <option>Definición desactualizada</option>
+                                <option>Nivel de dificultad inadecuado</option>
+                            </select>
+                            <textarea rows="2" required placeholder="Detalle pedagógico..." class="w-full bg-slate-900 border border-slate-700 p-2 rounded text-white focus:outline-none"></textarea>
+                            <button type="submit" class="w-full py-2 bg-red-600 hover:bg-red-500 text-white font-bold rounded">Enviar a Moderación</button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ACCESIBILIDAD DIGITAL -->
+        <section id="accesibilidad" class="py-20 border-b border-slate-800">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="text-center max-w-3xl mx-auto mb-12">
+                    <span class="text-xs font-mono-tech text-cyan-400 tracking-widest uppercase">INCLUSIÓN Y AJUSTES</span>
+                    <h2 class="text-3xl font-orbitron font-bold text-white mt-2">ACCESIBILIDAD DIGITAL INCLUSIVA</h2>
+                    <p class="text-slate-400 mt-2 text-sm">Adaptaciones en tiempo real para dislexia, daltonismo, ritmo motor y contraste visual.</p>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                    <div class="gothic-panel rounded-lg p-5 space-y-3">
+                        <h4 class="font-orbitron font-bold text-white text-sm">Adaptación de Texto</h4>
+                        <div class="text-xs font-mono-tech space-y-2">
+                            <label for="acc-font-size" class="block text-slate-400">Tamaño de Fuente: <span id="acc-font-label" class="text-amber-400">100%</span></label>
+                            <input type="range" id="acc-font-size" min="1" max="3" value="1" oninput="updateFontSize(this.value)" class="w-full accent-amber-500">
+                            <label class="flex items-center gap-2 pt-2 cursor-pointer">
+                                <input type="checkbox" onchange="toggleDyslexia(this.checked)" class="accent-cyan-400">
+                                <span>Tipografía para Dislexia (Espaciado Amplio)</span>
+                            </label>
+                        </div>
+                    </div>
+
+                    <div class="gothic-panel rounded-lg p-5 space-y-3">
+                        <h4 class="font-orbitron font-bold text-white text-sm">Visión y Daltonismo</h4>
+                        <div class="text-xs font-mono-tech space-y-1.5 text-slate-300">
+                            <label class="flex items-center gap-2 cursor-pointer"><input type="radio" name="color-mode" value="normal" checked onchange="setColorMode(this.value)" class="accent-amber-500"> Normal (Gothic Sci-Fi)</label>
+                            <label class="flex items-center gap-2 cursor-pointer"><input type="radio" name="color-mode" value="protanopia" onchange="setColorMode(this.value)" class="accent-amber-500"> Protanopía / Deuteranopía</label>
+                            <label class="flex items-center gap-2 cursor-pointer"><input type="radio" name="color-mode" value="tritanopia" onchange="setColorMode(this.value)" class="accent-amber-500"> Tritanopía</label>
+                            <label class="flex items-center gap-2 cursor-pointer"><input type="radio" name="color-mode" value="high-contrast" onchange="setColorMode(this.value)" class="accent-amber-500"> Modo Alto Contraste</label>
+                        </div>
+                    </div>
+
+                    <div class="gothic-panel rounded-lg p-5 space-y-3">
+                        <h4 class="font-orbitron font-bold text-white text-sm">Dinámica y Audio</h4>
+                        <div class="text-xs font-mono-tech space-y-2">
+                            <label for="acc-speed" class="block text-slate-400">Velocidad de Desplazamiento: <span id="acc-speed-label" class="text-emerald-400">Normal (1.0x)</span></label>
+                            <input type="range" id="acc-speed" min="1" max="5" value="2" oninput="updateGameSpeed(this.value)" class="w-full accent-emerald-500">
+                            <label for="acc-volume" class="block text-slate-400">Volumen de Síntesis SFX: <span id="acc-volume-label" class="text-cyan-400">80%</span></label>
+                            <input type="range" id="acc-volume" min="0" max="100" value="80" oninput="updateSfxVolume(this.value)" class="w-full accent-cyan-400">
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- CUENTA DE USUARIO & AUTENTICACIÓN -->
+        <section id="cuenta" class="py-20 bg-void/50 border-b border-slate-800">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="text-center max-w-3xl mx-auto mb-12">
+                    <span class="text-xs font-mono-tech text-amber-500 tracking-widest uppercase">ACCESO Y PROGRESO</span>
+                    <h2 class="text-3xl font-orbitron font-bold text-white mt-2">GESTIÓN DE CUENTA Y PERFIL</h2>
+                    <p class="text-slate-400 mt-2 text-sm">Portal de autenticación y vista previa de ficha dactilar del estudiante.</p>
+                </div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                    <!-- Formulario de Acceso / Registro -->
+                    <div class="gothic-panel rounded-lg p-6 space-y-4">
+                        <div class="flex gap-4 border-b border-slate-700 pb-2 text-xs font-orbitron font-bold">
+                            <button type="button" id="tab-login" onclick="switchAuthTab('login')" class="text-amber-400 border-b-2 border-amber-400 pb-1">INGRESAR</button>
+                            <button type="button" id="tab-register" onclick="switchAuthTab('register')" class="text-slate-400 hover:text-white pb-1">CREAR CUENTA</button>
+                        </div>
+
+                        <form id="form-login" onsubmit="alert('Sesión de prueba iniciada correctamente'); return false;" class="space-y-3 font-mono-tech text-xs">
+                            <div>
+                                <label class="block text-slate-400 mb-1">Correo Institucional / Código:</label>
+                                <input type="email" required placeholder="usuario@colegio.edu.pe" class="w-full bg-slate-900 border border-slate-700 p-2.5 rounded text-white focus:outline-none focus:border-amber-500">
+                            </div>
+                            <div>
+                                <label class="block text-slate-400 mb-1">Contraseña:</label>
+                                <input type="password" required placeholder="••••••••" class="w-full bg-slate-900 border border-slate-700 p-2.5 rounded text-white focus:outline-none focus:border-amber-500">
+                            </div>
+                            <div class="flex justify-between items-center text-[11px] text-slate-400">
+                                <button type="button" onclick="alert('Se envió un enlace de recuperación a tu correo institucional.')" class="hover:text-amber-400">¿Olvidaste tu contraseña?</button>
+                            </div>
+                            <button type="submit" class="w-full py-2.5 bg-amber-500 hover:bg-amber-400 text-slate-950 font-orbitron font-bold uppercase tracking-wider rounded">Iniciar Sesión</button>
+                        </form>
+
+                        <form id="form-register" onsubmit="alert('Cuenta educativa registrada en modo demostración'); return false;" class="hidden space-y-3 font-mono-tech text-xs">
+                            <div>
+                                <label class="block text-slate-400 mb-1">Nombre Completo:</label>
+                                <input type="text" required placeholder="Nombres y Apellidos" class="w-full bg-slate-900 border border-slate-700 p-2.5 rounded text-white focus:outline-none focus:border-cyan-400">
+                            </div>
+                            <div>
+                                <label class="block text-slate-400 mb-1">Rol Educativo:</label>
+                                <select class="w-full bg-slate-900 border border-slate-700 p-2.5 rounded text-slate-300 focus:outline-none">
+                                    <option>Estudiante</option>
+                                    <option>Docente</option>
+                                    <option>Familia / Apoderado</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="block text-slate-400 mb-1">Correo Institucional:</label>
+                                <input type="email" required placeholder="estudiante@colegio.edu.pe" class="w-full bg-slate-900 border border-slate-700 p-2.5 rounded text-white focus:outline-none focus:border-cyan-400">
+                            </div>
+                            <button type="submit" class="w-full py-2.5 bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-orbitron font-bold uppercase tracking-wider rounded">Crear Cuenta</button>
+                        </form>
+                    </div>
+
+                    <!-- Ficha del Estudiante -->
+                    <div class="gothic-panel rounded-lg p-6 space-y-4">
+                        <div class="flex items-center gap-4 border-b border-slate-800 pb-4">
+                            <div class="w-14 h-14 rounded-full bg-amber-500/20 border-2 border-amber-500 flex items-center justify-center text-amber-400 font-orbitron text-xl font-bold">
+                                LV
+                            </div>
+                            <div>
+                                <h4 class="font-orbitron font-bold text-white text-base">ESTUDIANTE REGISTRADO</h4>
+                                <span class="text-xs font-mono-tech text-cyan-400">I.E. Aplicación UNSA · 6to Primaria</span>
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-3 gap-3 text-center font-mono-tech">
+                            <div class="bg-slate-950 p-3 rounded border border-slate-800">
+                                <span class="block text-xl font-bold text-amber-400">68</span>
+                                <span class="text-[10px] text-slate-400">WPM PROMEDIO</span>
+                            </div>
+                            <div class="bg-slate-950 p-3 rounded border border-slate-800">
+                                <span class="block text-xl font-bold text-emerald-400">97.8%</span>
+                                <span class="text-[10px] text-slate-400">PRECISIÓN</span>
+                            </div>
+                            <div class="bg-slate-950 p-3 rounded border border-slate-800">
+                                <span class="block text-xl font-bold text-cyan-400">14</span>
+                                <span class="text-[10px] text-slate-400">MEDALLAS</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- PANEL DE ADMINISTRACIÓN -->
+        <section id="admin" class="py-20 border-b border-slate-800">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="text-center max-w-3xl mx-auto mb-12">
+                    <span class="text-xs font-mono-tech text-red-500 tracking-widest uppercase">GESTIÓN INSTITUCIONAL</span>
+                    <h2 class="text-3xl font-orbitron font-bold text-white mt-2">PANEL DE CONTROL ADMINISTRATIVO</h2>
+                    <p class="text-slate-400 mt-2 text-sm">Entorno interno de moderación, validación de bancos procedimentales y gestión de usuarios.</p>
+                </div>
+
+                <div class="gothic-panel rounded-lg p-6 space-y-6">
+                    <div class="grid grid-cols-2 sm:grid-cols-4 gap-4 text-center font-mono-tech text-xs">
+                        <div class="bg-slate-950 p-3 rounded border border-slate-800">
+                            <span class="block text-lg font-bold text-amber-400">1,240</span>
+                            <span class="text-slate-400">Usuarios Activos</span>
+                        </div>
+                        <div class="bg-slate-950 p-3 rounded border border-slate-800">
+                            <span id="admin-banks-count" class="block text-lg font-bold text-cyan-400">86</span>
+                            <span class="text-slate-400">Bancos Léxicos</span>
+                        </div>
+                        <div class="bg-slate-950 p-3 rounded border border-slate-800">
+                            <span id="admin-pending-count" class="block text-lg font-bold text-emerald-400">14</span>
+                            <span class="text-slate-400">Pendientes Revisión</span>
+                        </div>
+                        <div class="bg-slate-950 p-3 rounded border border-slate-800">
+                            <span class="block text-lg font-bold text-red-400">3</span>
+                            <span class="text-slate-400">Reportes Erratas</span>
+                        </div>
+                    </div>
+
+                    <div class="border-t border-slate-800 pt-4">
+                        <h4 class="font-orbitron font-bold text-white text-sm mb-3">Validación de Contenidos Pendientes</h4>
+                        <div class="space-y-2 font-mono-tech text-xs">
+                            <div id="pending-item-1" class="p-3 bg-slate-950 rounded border border-slate-800 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3">
+                                <div>
+                                    <span class="text-white block font-bold">Banco: Historia Andina - Horizonte Tardío</span>
+                                    <span class="text-slate-400">Subido por: Prof. Delgado · 25 vocablos</span>
+                                </div>
+                                <div class="flex gap-2">
+                                    <button type="button" onclick="reviewBank('pending-item-1', true)" class="px-3 py-1 bg-emerald-600 hover:bg-emerald-500 text-white rounded">Aprobar</button>
+                                    <button type="button" onclick="reviewBank('pending-item-1', false)" class="px-3 py-1 bg-red-600 hover:bg-red-500 text-white rounded">Rechazar</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- AYUDA, FAQ Y SOPORTE -->
+        <section id="ayuda" class="py-20 bg-void/50 border-b border-slate-800">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="text-center max-w-3xl mx-auto mb-12">
+                    <span class="text-xs font-mono-tech text-cyan-400 tracking-widest uppercase">SOPORTE Y ASISTENCIA</span>
+                    <h2 class="text-3xl font-orbitron font-bold text-white mt-2">AYUDA E INFORMACIÓN INSTITUCIONAL</h2>
+                    <p class="text-slate-400 mt-2 text-sm">Preguntas frecuentes, tutorial dactilar y canales de soporte escolar.</p>
+                </div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                    <div class="gothic-panel rounded-lg p-6 space-y-4">
+                        <h4 class="font-orbitron font-bold text-white text-base">Preguntas Frecuentes (FAQ)</h4>
+                        <div class="space-y-3 font-mono-tech text-xs">
+                            <details class="bg-slate-950 p-3 rounded border border-slate-800 cursor-pointer">
+                                <summary class="font-bold text-amber-400">¿Cómo se calcula el WPM y la precisión?</summary>
+                                <p class="text-slate-300 mt-2 leading-relaxed">El WPM calcula cada 5 pulsaciones correctas por minuto. La precisión es el ratio porcentual entre aciertos de cerrojo y pulsaciones totales erróneas.</p>
+                            </details>
+                            <details class="bg-slate-950 p-3 rounded border border-slate-800 cursor-pointer">
+                                <summary class="font-bold text-amber-400">¿Se requiere instalar algún software?</summary>
+                                <p class="text-slate-300 mt-2 leading-relaxed">No. Funciona 100% en el navegador gracias a HTML5 Canvas y Web Audio API sin consumir ancho de banda continuo.</p>
+                            </details>
+                        </div>
+                    </div>
+
+                    <div class="gothic-panel rounded-lg p-6 space-y-4">
+                        <h4 class="font-orbitron font-bold text-white text-base">Soporte Escolar</h4>
+                        <form onsubmit="alert('Mensaje enviado a la mesa de ayuda'); this.reset(); return false;" class="space-y-3 font-mono-tech text-xs">
+                            <input type="text" required placeholder="Institución Educativa..." class="w-full bg-slate-900 border border-slate-700 p-2 rounded text-white focus:outline-none">
+                            <input type="email" required placeholder="Correo de contacto docente..." class="w-full bg-slate-900 border border-slate-700 p-2 rounded text-white focus:outline-none">
+                            <textarea rows="2" required placeholder="Consulta sobre implementación en laboratorios..." class="w-full bg-slate-900 border border-slate-700 p-2 rounded text-white focus:outline-none"></textarea>
+                            <button type="submit" class="w-full py-2 bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold rounded">Enviar Consulta</button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- SIMULADOR WEB EMBEBIDO -->
+        <section id="simulador" class="py-20 bg-void border-b border-slate-800 relative">
+            <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between mb-8">
+                    <div>
+                        <div class="inline-flex items-center gap-2 text-xs font-mono-tech text-red-400 uppercase tracking-widest">
+                            <span class="w-2 h-2 rounded-full bg-red-500 animate-ping"></span>
+                            Simulador Táctico WebGL Embebido
+                        </div>
+                        <h2 class="text-3xl font-orbitron font-bold text-white mt-1">CAMPO DE TIRO TIPOGRÁFICO</h2>
+                    </div>
+
+                    <div class="mt-4 sm:mt-0 flex gap-2">
+                        <button type="button" onclick="launchStandaloneGame()" class="px-4 py-2 bg-steel hover:bg-slate-800 text-amber-400 border border-amber-500/50 rounded font-orbitron text-xs flex items-center gap-2 transition-all">
+                            <i class="fa-solid fa-expand"></i> ABRIR JUEGO COMPLETO
+                        </button>
+                    </div>
+                </div>
+
+                <div class="gothic-panel rounded-lg overflow-hidden border border-slate-700 shadow-2xl">
+                    <div class="bg-slate-950/90 border-b border-slate-800 p-3 sm:px-6 flex flex-wrap justify-between items-center text-xs font-mono-tech">
+                        <div class="flex items-center gap-4">
+                            <span>ESTADO: <strong id="game-status-text" class="text-amber-400">LISTO PARA COMBATE</strong></span>
+                            <span>TIEMPO: <strong id="game-timer" class="text-white">60s</strong></span>
+                        </div>
+                        <div class="flex items-center gap-6 mt-2 sm:mt-0">
+                            <span>PUNTOS: <strong id="game-score" class="text-amber-400 text-sm">0000</strong></span>
+                            <span>WPM: <strong id="game-wpm" class="text-cyan-400 text-sm">0</strong></span>
+                            <span>COMBO: <strong id="game-combo" class="text-emerald-400 text-sm">0x</strong></span>
+                            <span>SALUD: <strong id="game-health" class="text-red-400 text-sm">100%</strong></span>
+                        </div>
+                    </div>
+
+                    <div id="game-arena" class="relative bg-slate-950 h-96 sm:h-[450px] overflow-hidden scanlines flex flex-col justify-between p-4">
+                        <div class="absolute inset-0 opacity-15 pointer-events-none" style="background-image: linear-gradient(#06b6d4 1px, transparent 1px), linear-gradient(90deg, #06b6d4 1px, transparent 1px); background-size: 40px 40px;"></div>
+                        
+                        <div id="game-start-overlay" class="absolute inset-0 bg-void/90 backdrop-blur-sm z-30 flex flex-col items-center justify-center p-6 text-center">
+                            <i class="fa-solid fa-crosshairs text-amber-500 text-5xl mb-4 animate-spin-slow"></i>
+                            <h3 class="text-2xl sm:text-3xl font-orbitron font-bold text-white mb-2">SIMULADOR DE DISPARO DACTILAR</h3>
+                            <p class="text-slate-300 text-sm max-w-lg mb-6 font-sans">
+                                Las palabras curriculares escolares descenderán como objetivos hostiles. Escribe la palabra exacta con tu teclado físico para abrir fuego.
+                            </p>
+                            <button type="button" onclick="startGame()" class="px-8 py-3.5 bg-gradient-to-r from-red-600 to-amber-500 hover:from-red-500 hover:to-amber-400 text-white font-orbitron font-bold text-sm tracking-wider rounded shadow-xl shadow-red-900/40 transition-all transform hover:scale-105">
+                                [ ACTIVAR ARMAS Y COMENZAR ]
+                            </button>
+                        </div>
+
+                        <div id="enemies-container" class="relative w-full h-full pointer-events-none"></div>
+
+                        <div class="relative z-30 max-w-xl mx-auto w-full pt-4">
+                            <div class="relative flex items-center">
+                                <span class="absolute left-4 font-mono-tech text-amber-400 text-sm pointer-events-none">&gt;&gt;</span>
+                                <input type="text" id="type-input" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="Escribe aquí para abrir fuego..." class="w-full bg-slate-900/90 border-2 border-amber-500/60 focus:border-cyan-400 text-white pl-12 pr-4 py-3 rounded font-mono-tech text-lg focus:outline-none focus:ring-2 focus:ring-cyan-500/40 transition-all disabled:opacity-50" disabled>
+                            </div>
+                            <div class="flex justify-between items-center text-[11px] font-mono-tech text-slate-400 mt-2 px-1">
+                                <span>TECLADO FÍSICO HABILITADO</span>
+                                <span id="target-matched-feedback" class="text-cyan-400">OBJETIVO: NINGUNO</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- FOOTER INSTITUCIONAL -->
+    <footer class="bg-slate-950 border-t border-slate-800 py-12 text-slate-400 text-xs font-sans">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-8">
+                <div class="space-y-3">
+                    <div class="font-orbitron font-bold text-white text-base">
+                        LEXICON <span class="text-amber-500">VENGEANCE</span>
+                    </div>
+                    <p class="text-slate-400 text-xs leading-relaxed">
+                        Plataforma de gamificación y mecanografía táctica procedimental para la educación primaria y secundaria.
+                    </p>
+                    <div class="text-[11px] font-mono-tech text-amber-500">
+                        Inspirado en Warhammer 40k: Boltgun &amp; The Typing of The Dead.
+                    </div>
+                </div>
+
+                <div class="space-y-2">
+                    <h5 class="font-orbitron font-bold text-white text-xs uppercase tracking-wider">Detalles Académicos</h5>
+                    <ul class="space-y-1 text-slate-400">
+                        <li>Universidad Nacional de San Agustín</li>
+                        <li>Facultad de Ciencias de la Educación</li>
+                        <li>Ingeniería del Software Educativo II</li>
+                        <li>Docente: Dr. Yvan Valery Delgado Sarmiento</li>
+                    </ul>
+                </div>
+
+                <div class="space-y-2">
+                    <h5 class="font-orbitron font-bold text-white text-xs uppercase tracking-wider">Módulos del Sistema</h5>
+                    <ul class="space-y-1 text-slate-400">
+                        <li><a href="#usuarios" class="hover:text-amber-400">Usuarios y Perfiles</a></li>
+                        <li><a href="#biblioteca" class="hover:text-amber-400">Biblioteca de Recursos</a></li>
+                        <li><a href="#busqueda" class="hover:text-amber-400">Búsqueda y Filtros</a></li>
+                        <li><a href="#comunidad" class="hover:text-amber-400">Comunidad y Tableros</a></li>
+                        <li><a href="#admin" class="hover:text-amber-400">Panel de Administración</a></li>
+                    </ul>
+                </div>
+
+                <!-- INTEGRANTES DEL GRUPO -->
+                <div class="gothic-panel rounded p-3.5 space-y-2">
+                    <h5 class="font-orbitron font-bold text-amber-400 text-xs uppercase tracking-wider flex items-center gap-1.5">
+                        <i class="fa-solid fa-users text-xs"></i> Integrantes del Grupo
+                    </h5>
+                    <div class="bg-slate-900 border border-slate-700 p-2.5 rounded text-slate-200 font-mono-tech text-xs space-y-1">
+                        <div>• AGUILAR CORIMAYHUA MARIA DE LOS ÁNGELES</div>
+                        <div>• DEYSI MILAGROS MARCANI FLORES</div>
+                        <div>• OVIEDO CHAVEZ LUIGI DANTE ALBERTO</div>
+                        <div>• SALLUCA PEÑA ALEXANDER EDUARDO</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="border-t border-slate-800/80 pt-6 flex flex-col sm:flex-row justify-between items-center text-slate-400 text-[11px]">
+                <p>© 2026 Lexicon Vengeance Initiative. Universidad Nacional de San Agustín de Arequipa.</p>
+                <div class="flex space-x-4 mt-2 sm:mt-0 font-mono-tech">
+                    <span>ESTADO: SISTEMA COMPLETO VERIFICADO</span>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <!-- SCRIPT DE JUEGO, FILTROS, ACCESIBILIDAD Y AUDIO -->
+    <script>
+        // --- 0. NAVEGACIÓN MÓVIL ---
+        function toggleMobileMenu() {
+            document.getElementById('mobile-menu').classList.toggle('hidden');
+        }
+
+        // --- 1. AUDIO WEB API ---
+        let audioCtx = null;
+        let sfxEnabled = true;
+        let sfxVolume = 0.8;
+
+        function initAudio() {
+            if (!audioCtx) {
+                audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+            }
+        }
+
+        function toggleAudio() {
+            sfxEnabled = !sfxEnabled;
+            document.getElementById('sfx-status').textContent = sfxEnabled ? 'ACTIVO' : 'SILENCIADO';
+            const btn = document.getElementById('audio-toggle-btn');
+            btn.className = sfxEnabled
+                ? "hover:text-amber-400 text-xs px-2 py-0.5 rounded border border-amber-500/30 text-amber-400"
+                : "text-slate-400 text-xs px-2 py-0.5 rounded border border-slate-700";
+        }
+
+        function playSynthSound(type) {
+            if (!sfxEnabled || sfxVolume <= 0) return;
+            try {
+                initAudio();
+                const now = audioCtx.currentTime;
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+
+                if (type === 'type') {
+                    osc.type = 'triangle';
+                    osc.frequency.setValueAtTime(320, now);
+                    osc.frequency.exponentialRampToValueAtTime(140, now + 0.04);
+                    gain.gain.setValueAtTime(0.15 * sfxVolume, now);
+                    gain.gain.exponentialRampToValueAtTime(0.005, now + 0.04);
+                    osc.start(now);
+                    osc.stop(now + 0.04);
+                } else if (type === 'destroy') {
+                    osc.type = 'sawtooth';
+                    osc.frequency.setValueAtTime(160, now);
+                    osc.frequency.exponentialRampToValueAtTime(30, now + 0.25);
+                    gain.gain.setValueAtTime(0.3 * sfxVolume, now);
+                    gain.gain.exponentialRampToValueAtTime(0.005, now + 0.25);
+                    osc.start(now);
+                    osc.stop(now + 0.25);
+                } else if (type === 'error') {
+                    osc.type = 'square';
+                    osc.frequency.setValueAtTime(90, now);
+                    osc.frequency.setValueAtTime(70, now + 0.08);
+                    gain.gain.setValueAtTime(0.2 * sfxVolume, now);
+                    gain.gain.exponentialRampToValueAtTime(0.005, now + 0.16);
+                    osc.start(now);
+                    osc.stop(now + 0.16);
+                }
+            } catch (e) {}
+        }
+
+        // --- 2. FILTROS DE BÚSQUEDA Y FICHA TÉCNICA ---
+        function applyFilters() {
+            const search = document.getElementById('filter-search').value.trim().toLowerCase();
+            const checkedAreas = Array.from(document.querySelectorAll('.filter-area:checked')).map(cb => cb.value);
+            const selectedLevel = document.querySelector('input[name="lvl"]:checked').value;
+            const selectedComp = document.getElementById('filter-comp').value;
+            const checkedModes = Array.from(document.querySelectorAll('.filter-mode:checked')).map(cb => cb.value);
+
+            const cards = document.querySelectorAll('.sector-card');
+            let visibleCount = 0;
+
+            cards.forEach(card => {
+                const area = card.dataset.area;
+                const levels = card.dataset.level.split(' ');
+                const comp = card.dataset.comp;
+                const modes = card.dataset.mode.split(' ');
+                const titleText = card.dataset.title;
+
+                const matchSearch = !search || titleText.includes(search);
+                const matchArea = checkedAreas.includes(area);
+                const matchLevel = selectedLevel === 'todos' || levels.includes(selectedLevel);
+                const matchComp = selectedComp === 'todas' || comp === selectedComp;
+                const matchMode = checkedModes.some(m => modes.includes(m));
+
+                if (matchSearch && matchArea && matchLevel && matchComp && matchMode) {
+                    card.classList.remove('hidden');
+                    visibleCount++;
+                } else {
+                    card.classList.add('hidden');
+                }
+            });
+
+            document.getElementById('results-count').textContent = `${visibleCount} ${visibleCount === 1 ? 'SECTOR ACTIVO' : 'SECTORES ACTIVOS'}`;
+            document.getElementById('no-results-msg').classList.toggle('hidden', visibleCount > 0);
+        }
+
+        function resetFilters() {
+            document.getElementById('filter-search').value = '';
+            document.querySelectorAll('.filter-area').forEach(cb => cb.checked = true);
+            document.querySelector('input[name="lvl"][value="todos"]').checked = true;
+            document.getElementById('filter-comp').value = 'todas';
+            document.querySelectorAll('.filter-mode').forEach(cb => cb.checked = true);
+            applyFilters();
+        }
+
+        function selectSectorDetail(area, title, objective) {
+            document.getElementById('detail-badge').textContent = `SECTOR SELECCIONADO: ${area}`;
+            document.getElementById('detail-title').textContent = title;
+            document.getElementById('detail-objective').textContent = objective;
+        }
+
+        function toggleFav(btn) {
+            btn.classList.toggle('bg-pink-500/20');
+            const isSaved = btn.classList.contains('bg-pink-500/20');
+            btn.innerHTML = isSaved
+                ? '<i class="fa-solid fa-heart mr-1"></i> Guardado'
+                : '<i class="fa-solid fa-heart mr-1"></i> Guardar Favorito';
+        }
+
+        // --- 3. ACCESIBILIDAD EN VIVO ---
+        let speedMultiplier = 1.0;
+
+        function updateFontSize(val) {
+            const sizes = { '1': '16px', '2': '18px', '3': '20px' };
+            const labels = { '1': '100%', '2': '112%', '3': '125%' };
+            document.documentElement.style.fontSize = sizes[val] || '16px';
+            document.getElementById('acc-font-label').textContent = labels[val] || '100%';
+        }
+
+        function toggleDyslexia(enabled) {
+            document.body.classList.toggle('dyslexia-mode', enabled);
+        }
+
+        function setColorMode(mode) {
+            document.body.classList.remove('mode-protanopia', 'mode-tritanopia', 'mode-high-contrast');
+            if (mode !== 'normal') {
+                document.body.classList.add(`mode-${mode}`);
+            }
+        }
+
+        function updateGameSpeed(val) {
+            const speeds = { '1': 0.65, '2': 1.0, '3': 1.35, '4': 1.7, '5': 2.1 };
+            const labels = { '1': 'Lento (0.65x)', '2': 'Normal (1.0x)', '3': 'Ágil (1.35x)', '4': 'Rápido (1.7x)', '5': 'Extremo (2.1x)' };
+            speedMultiplier = speeds[val] || 1.0;
+            document.getElementById('acc-speed-label').textContent = labels[val] || 'Normal (1.0x)';
+        }
+
+        function updateSfxVolume(val) {
+            sfxVolume = Number(val) / 100;
+            document.getElementById('acc-volume-label').textContent = `${val}%`;
+        }
+
+        // --- 4. CUENTA Y ADMINISTRACIÓN ---
+        function switchAuthTab(tab) {
+            const isLogin = tab === 'login';
+            document.getElementById('form-login').classList.toggle('hidden', !isLogin);
+            document.getElementById('form-register').classList.toggle('hidden', isLogin);
+
+            document.getElementById('tab-login').className = isLogin
+                ? 'text-amber-400 border-b-2 border-amber-400 pb-1'
+                : 'text-slate-400 hover:text-white pb-1';
+            document.getElementById('tab-register').className = !isLogin
+                ? 'text-cyan-400 border-b-2 border-cyan-400 pb-1'
+                : 'text-slate-400 hover:text-white pb-1';
+        }
+
+        function reviewBank(itemId, approved) {
+            const item = document.getElementById(itemId);
+            if (!item || item.dataset.reviewed) return;
+            item.dataset.reviewed = 'true';
+
+            const pendingEl = document.getElementById('admin-pending-count');
+            const banksEl = document.getElementById('admin-banks-count');
+            pendingEl.textContent = Math.max(0, Number(pendingEl.textContent) - 1);
+
+            if (approved) {
+                banksEl.textContent = Number(banksEl.textContent) + 1;
+                item.innerHTML = `<span class="text-emerald-400 font-bold">✓ Banco "Historia Andina - Horizonte Tardío" aprobado y publicado.</span>`;
+            } else {
+                item.innerHTML = `<span class="text-red-400 font-bold">✕ Banco "Historia Andina - Horizonte Tardío" rechazado y devuelto para revisión.</span>`;
+            }
+        }
+
+        // --- 5. SIMULADOR DE DISPARO DACTILAR ---
+        const vocabularies = [
+            { word: "ECOSISTEMA", area: "CIENCIA" },
+            { word: "VERTEBRADO", area: "CIENCIA" },
+            { word: "HERBÍVORO", area: "CIENCIA" },
+            { word: "RECICLAJE", area: "CIENCIA" },
+            { word: "MITOCONDRIA", area: "CIENCIA" },
+            { word: "FOTOSÍNTESIS", area: "CIENCIA" },
+            { word: "TAHUANTINSUYO", area: "SOCIALES" },
+            { word: "CORDILLERA", area: "SOCIALES" },
+            { word: "DEMOCRACIA", area: "SOCIALES" },
+            { word: "PARACAS", area: "SOCIALES" },
+            { word: "CIUDADANÍA", area: "SOCIALES" },
+            { word: "PATRIMONIO", area: "SOCIALES" },
+            { word: "SUSTANTIVO", area: "COMUNICACIÓN" },
+            { word: "SINÓNIMO", area: "COMUNICACIÓN" },
+            { word: "ADJETIVO", area: "COMUNICACIÓN" },
+            { word: "ORACIÓN", area: "COMUNICACIÓN" },
+            { word: "ESDRÚJULA", area: "COMUNICACIÓN" },
+            { word: "METÁFORA", area: "COMUNICACIÓN" },
+            { word: "TRIÁNGULO", area: "MATEMÁTICA" },
+            { word: "FRACCIÓN", area: "MATEMÁTICA" },
+            { word: "PERÍMETRO", area: "MATEMÁTICA" },
+            { word: "DECIMAL", area: "MATEMÁTICA" },
+            { word: "POLÍGONO", area: "MATEMÁTICA" },
+            { word: "ECUACIÓN", area: "MATEMÁTICA" }
+        ];
+
+        let gameState = {
+            active: false,
+            score: 0,
+            combo: 0,
+            maxCombo: 0,
+            health: 100,
+            timeLeft: 60,
+            enemies: [],
+            typedCharacters: 0,
+            totalKeypresses: 0,
+            timerInterval: null,
+            spawnInterval: null,
+            loopInterval: null
+        };
+
+        const enemiesContainer = document.getElementById('enemies-container');
+        const typeInput = document.getElementById('type-input');
+        const startOverlay = document.getElementById('game-start-overlay');
+        const scoreDisplay = document.getElementById('game-score');
+        const wpmDisplay = document.getElementById('game-wpm');
+        const comboDisplay = document.getElementById('game-combo');
+        const healthDisplay = document.getElementById('game-health');
+        const timerDisplay = document.getElementById('game-timer');
+        const statusDisplay = document.getElementById('game-status-text');
+        const targetFeedback = document.getElementById('target-matched-feedback');
+
+        let lastTime = 0;
+
+        function startGame() {
+            initAudio();
+            clearInterval(gameState.timerInterval);
+            clearInterval(gameState.spawnInterval);
+            if (gameState.loopInterval) {
+                cancelAnimationFrame(gameState.loopInterval);
+            }
+
+            gameState.active = true;
+            gameState.score = 0;
+            gameState.combo = 0;
+            gameState.maxCombo = 0;
+            gameState.health = 100;
+            gameState.timeLeft = 60;
+            gameState.enemies = [];
+            gameState.typedCharacters = 0;
+            gameState.totalKeypresses = 0;
+
+            enemiesContainer.innerHTML = '';
+            startOverlay.classList.add('hidden');
+            typeInput.disabled = false;
+            typeInput.value = '';
+            typeInput.focus();
+
+            timerDisplay.textContent = '60s';
+            wpmDisplay.textContent = '0';
+            targetFeedback.textContent = 'OBJETIVO: NINGUNO';
+            targetFeedback.className = 'text-cyan-400';
+
+            statusDisplay.textContent = 'MISIÓN EN CURSO';
+            statusDisplay.className = 'text-emerald-400';
+
+            updateHUD();
+
+            gameState.timerInterval = setInterval(() => {
+                gameState.timeLeft--;
+                timerDisplay.textContent = gameState.timeLeft + 's';
+
+                const minutesPassed = (60 - gameState.timeLeft) / 60;
+                if (minutesPassed > 0) {
+                    const wpm = Math.round((gameState.typedCharacters / 5) / minutesPassed);
+                    wpmDisplay.textContent = wpm || 0;
+                }
+
+                if (gameState.timeLeft <= 0) {
+                    endGame("¡TIEMPO AGOTADO! SECTOR PURIFICADO");
+                }
+            }, 1000);
+
+            spawnEnemy();
+            gameState.spawnInterval = setInterval(spawnEnemy, 2400);
+
+            lastTime = performance.now();
+            gameState.loopInterval = requestAnimationFrame(gameLoop);
+        }
+
+        function gameLoop(currentTime) {
+            if (!gameState.active) return;
+            const delta = (currentTime - lastTime) / 1000;
+            lastTime = currentTime;
+
+            const arenaHeight = enemiesContainer.clientHeight || 350;
+
+            for (let i = gameState.enemies.length - 1; i >= 0; i--) {
+                const enemy = gameState.enemies[i];
+                enemy.y += enemy.speed * speedMultiplier * (delta || 0.016);
+                enemy.element.style.top = enemy.y + 'px';
+
+                if (enemy.y > (arenaHeight - 50)) {
+                    playSynthSound('error');
+                    gameState.health -= 15;
+                    gameState.combo = 0;
+                    createImpactEffect(enemy.x, enemy.y, 'text-red-500', '¡FALLO!');
+                    enemy.element.remove();
+                    gameState.enemies.splice(i, 1);
+                    updateHUD();
+
+                    if (gameState.health <= 0) {
+                        endGame("DEFENSAS QUEBRADAS - FIN DE LA PARTIDA");
+                        return;
+                    }
+                }
+            }
+
+            gameState.loopInterval = requestAnimationFrame(gameLoop);
+        }
+
+        function spawnEnemy() {
+            if (!gameState.active || gameState.enemies.length >= 4) return;
+            const item = vocabularies[Math.floor(Math.random() * vocabularies.length)];
+            const arenaWidth = enemiesContainer.clientWidth || 500;
+            const x = Math.floor(Math.random() * Math.max(40, arenaWidth - 180)) + 20;
+
+            const el = document.createElement('div');
+            el.className = 'enemy-target absolute p-2 rounded bg-slate-900/90 border border-amber-500/60 font-mono-tech text-xs pointer-events-none shadow-lg';
+            el.style.left = x + 'px';
+            el.style.top = '0px';
+
+            el.innerHTML = `
+                <div class="flex items-center justify-between text-[10px] text-cyan-400 border-b border-slate-800 pb-0.5 mb-1">
+                    <span>${item.area}</span>
+                    <span class="text-amber-500"><i class="fa-solid fa-crosshairs"></i></span>
+                </div>
+                <div class="text-white font-orbitron font-bold tracking-wider text-xs sm:text-sm target-word">
+                    ${item.word}
+                </div>
+            `;
+
+            enemiesContainer.appendChild(el);
+            gameState.enemies.push({ word: item.word, element: el, x: x, y: 0, speed: 18 + Math.random() * 12 });
+        }
+
+        function updateEnemyHighlights(typedVal) {
+            gameState.enemies.forEach(en => {
+                const wordEl = en.element.querySelector('.target-word');
+                if (!wordEl) return;
+
+                if (typedVal.length > 0 && en.word.startsWith(typedVal)) {
+                    const matched = en.word.slice(0, typedVal.length);
+                    const rest = en.word.slice(typedVal.length);
+                    wordEl.innerHTML = `<span class="text-emerald-400 underline decoration-emerald-400/60">${matched}</span><span>${rest}</span>`;
+                    en.element.classList.add('border-cyan-400');
+                    en.element.classList.remove('border-amber-500/60');
+                } else {
+                    wordEl.textContent = en.word;
+                    en.element.classList.remove('border-cyan-400');
+                    en.element.classList.add('border-amber-500/60');
+                }
+            });
+        }
+
+        function createImpactEffect(x, y, colorClass, text) {
+            const burst = document.createElement('div');
+            burst.className = `absolute z-40 font-orbitron font-bold text-xs pointer-events-none ${colorClass} transition-all duration-500`;
+            burst.style.left = x + 'px';
+            burst.style.top = y + 'px';
+            burst.textContent = text;
+            enemiesContainer.appendChild(burst);
+
+            setTimeout(() => {
+                burst.style.transform = 'translateY(-20px) scale(1.3)';
+                burst.style.opacity = '0';
+            }, 20);
+            setTimeout(() => burst.remove(), 500);
+        }
+
+        function updateHUD() {
+            scoreDisplay.textContent = String(gameState.score).padStart(4, '0');
+            comboDisplay.textContent = gameState.combo + 'x';
+            healthDisplay.textContent = Math.max(0, gameState.health) + '%';
+            healthDisplay.className = gameState.health < 40 ? "text-red-500 text-sm animate-pulse" : "text-red-400 text-sm";
+        }
+
+        typeInput.addEventListener('input', () => {
+            if (!gameState.active) return;
+            const typedVal = typeInput.value.trim().toUpperCase();
+            gameState.totalKeypresses++;
+            playSynthSound('type');
+
+            let matchedIndex = -1;
+            for (let i = 0; i < gameState.enemies.length; i++) {
+                if (gameState.enemies[i].word === typedVal) {
+                    matchedIndex = i;
+                    break;
+                }
+            }
+
+            if (matchedIndex !== -1) {
+                const enemy = gameState.enemies[matchedIndex];
+                playSynthSound('destroy');
+                gameState.score += (enemy.word.length * 10) + (gameState.combo * 5);
+                gameState.combo++;
+                if (gameState.combo > gameState.maxCombo) {
+                    gameState.maxCombo = gameState.combo;
+                }
+                gameState.typedCharacters += enemy.word.length;
+
+                createImpactEffect(enemy.x, enemy.y, 'text-amber-400', `+${enemy.word.length * 10} DISPARO CRÍTICO`);
+                enemy.element.remove();
+                gameState.enemies.splice(matchedIndex, 1);
+
+                typeInput.value = '';
+                updateEnemyHighlights('');
+                targetFeedback.textContent = `¡PURIFICADO: ${enemy.word}!`;
+                targetFeedback.className = "text-emerald-400";
+                updateHUD();
+            } else {
+                updateEnemyHighlights(typedVal);
+                let partialMatch = gameState.enemies.find(en => en.word.startsWith(typedVal));
+                if (partialMatch && typedVal.length > 0) {
+                    targetFeedback.textContent = `APUNTANDO A: ${partialMatch.word}`;
+                    targetFeedback.className = "text-amber-400";
+                } else if (typedVal.length > 0) {
+                    targetFeedback.textContent = `DESVIACIÓN DE MUNICIÓN (ERROR)`;
+                    targetFeedback.className = "text-red-400";
+                } else {
+                    targetFeedback.textContent = `OBJETIVO: NINGUNO`;
+                    targetFeedback.className = "text-cyan-400";
+                }
+            }
+        });
+
+// --- 6. LANZADOR AL VIDEOJUEGO ---
+        function launchStandaloneGame() {
+            const GAME_SITES_URL = 'https://sites.google.com/view/lexicon-vengeance-videogame/full-page-embed';
+            const isLocal = ['localhost', '127.0.0.1', ''].includes(window.location.hostname) || window.location.protocol === 'file:';
+
+            if (isLocal) {
+                window.location.href = 'juego.html';
+            } else {
+                try {
+                    window.top.location.href = GAME_SITES_URL;
+                } catch (e) {
+                    window.open(GAME_SITES_URL, '_top');
+                }
+            }
+        }
+
+        function endGame(message) {
+            gameState.active = false;
+            clearInterval(gameState.timerInterval);
+            clearInterval(gameState.spawnInterval);
+            if (gameState.loopInterval) {
+                cancelAnimationFrame(gameState.loopInterval);
+            }
+            typeInput.disabled = true;
+
+            statusDisplay.textContent = 'MISIÓN FINALIZADA';
+            statusDisplay.className = 'text-amber-400';
+
+            startOverlay.classList.remove('hidden');
+            startOverlay.innerHTML = `
+                <i class="fa-solid fa-trophy text-amber-500 text-5xl mb-3"></i>
+                <h3 class="text-2xl font-orbitron font-bold text-white mb-2">${message}</h3>
+                <div class="grid grid-cols-3 gap-4 my-4 font-mono-tech text-xs bg-slate-900/90 p-4 rounded border border-slate-700 max-w-md w-full">
+                    <div>Puntaje Final: <strong class="text-amber-400 block text-base">${gameState.score}</strong></div>
+                    <div>WPM Final: <strong class="text-cyan-400 block text-base">${wpmDisplay.textContent}</strong></div>
+                    <div>Racha Max: <strong class="text-emerald-400 block text-base">${gameState.maxCombo}x</strong></div>
+                </div>
+                <div class="flex gap-3">
+                    <button type="button" onclick="startGame()" class="px-6 py-3 bg-amber-500 hover:bg-amber-400 text-slate-950 font-orbitron font-bold text-xs uppercase tracking-wider rounded">
+                        REINTENTAR SIMULACIÓN
+                    </button>
+                    <button type="button" onclick="launchStandaloneGame()" class="px-6 py-3 bg-steel hover:bg-slate-800 text-cyan-300 border border-cyan-500 rounded font-orbitron font-bold text-xs uppercase tracking-wider">
+                        IR AL JUEGO COMPLETO →
+                    </button>
+                </div>
+            `;
+        }
+    </script>
+</body>
+</html>
