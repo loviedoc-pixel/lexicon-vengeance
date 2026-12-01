@@ -2293,7 +2293,7 @@ function triggerQTE(sourceEnemy) {
     game.qte.sourceEnemy = sourceEnemy;
     game.qte.totalSteps = sourceEnemy.type === 'boss' ? 9 : 5;
     game.qte.currentStep = 0;
-    game.qte.maxTime = 1.5;
+    game.qte.maxTime = sourceEnemy.type === 'boss' ? 1.0 : 1.5;
 
     wordLayer.style.display = 'none';
     qteOverlay.classList.add('active');
@@ -2302,7 +2302,7 @@ function triggerQTE(sourceEnemy) {
 
     spawnNextQteLetter();
 }
-
+    
 function spawnNextQteLetter() {
     let nextChar = QTE_ALPHABET[Math.floor(Math.random() * QTE_ALPHABET.length)];
     if (nextChar === game.qte.letter) {
