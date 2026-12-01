@@ -2293,7 +2293,7 @@ function triggerQTE(sourceEnemy) {
     game.qte.sourceEnemy = sourceEnemy;
     game.qte.totalSteps = sourceEnemy.type === 'boss' ? 9 : 5;
     game.qte.currentStep = 0;
-    game.qte.maxTime = 2.0;
+    game.qte.maxTime = 1.5;
 
     wordLayer.style.display = 'none';
     qteOverlay.classList.add('active');
