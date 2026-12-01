@@ -1608,20 +1608,9 @@
         });
 
 // --- 6. LANZADOR AL VIDEOJUEGO ---
-        function launchStandaloneGame() {
-            const GAME_SITES_URL = 'https://sites.google.com/view/lexicon-vengeance-videogame/full-page-embed';
-            const isLocal = ['localhost', '127.0.0.1', ''].includes(window.location.hostname) || window.location.protocol === 'file:';
-
-            if (isLocal) {
-                window.location.href = 'juego.html';
-            } else {
-                try {
-                    window.top.location.href = GAME_SITES_URL;
-                } catch (e) {
-                    window.open(GAME_SITES_URL, '_top');
-                }
-            }
-        }
+function launchStandaloneGame() {
+    window.location.href = 'juego.html';
+}
 
         function endGame(message) {
             gameState.active = false;
