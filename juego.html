@@ -2085,18 +2085,7 @@ function returnToMenu() {
 }
 
 function returnToPortal() {
-    const PORTAL_SITES_URL = 'https://sites.google.com/view/borradormaquetawebwrite/full-page-embed';
-    const isLocal = ['localhost', '127.0.0.1', ''].includes(window.location.hostname) || window.location.protocol === 'file:';
-
-    if (isLocal) {
-        window.location.href = 'index.html';
-    } else {
-        try {
-            window.top.location.href = PORTAL_SITES_URL;
-        } catch (e) {
-            window.open(PORTAL_SITES_URL, '_top');
-        }
-    }
+    window.location.href = 'index.html';
 }
 
 function pickRandomWord(minLen, maxLen, avoidFirstChars = []) {
